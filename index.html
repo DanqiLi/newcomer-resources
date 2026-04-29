@@ -1,1 +1,584 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Newcomer Resource Platform</title>
 
+  <style>
+ /* Basic page style  */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f7f9fc;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      text-align: center;
+      padding: 40px;
+    }
+
+/*search input style*/
+    input {
+      padding: 12px;
+      width: 250px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+/*search button style*/
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: #3498db;
+      color: white;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+/*results as cards*/ 
+    .results {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+/*service card */
+    .card {
+      background: white;
+      width: 280px;
+      margin: 10px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    select {
+      padding: 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Cleveland Newcomer Resources</h2>
+
+  <select onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="fr">Français</option>
+    <option value="ar">العربية</option>
+    <option value="zh">中文 (简体)</option>
+  </select>
+</header>
+
+<div class="container">
+  <!--user input for searching services-->
+  <input type="text" id="searchInput" placeholder="Search services...">
+  <button onclick="search()" id="searchBtn">Search</button>
+
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+  //lang state --> en by default = english
+let language = "en";
+
+/* Translations */
+const translations = {
+  en: {
+    searchPlaceholder: "Search services...",
+    searchBtn: "Search",
+    noResults: "No results found.",
+    contact: "Contact",
+    address: "Address",
+    website: "Website"
+  },
+  es: {
+    searchPlaceholder: "Buscar servicios...",
+    searchBtn: "Buscar",
+    noResults: "No se encontraron resultados.",
+    contact: "Contacto",
+    address: "Dirección",
+    website: "Sitio web"
+  },
+  fr: {
+    searchPlaceholder: "Rechercher des services...",
+    searchBtn: "Rechercher",
+    noResults: "Aucun résultat trouvé.",
+    contact: "Contact",
+    address: "Adresse",
+    website: "Site web"
+  },
+  ar: {
+    searchPlaceholder: "ابحث عن الخدمات...",
+    searchBtn: "بحث",
+    noResults: "لم يتم العثور على نتائج.",
+    contact: "جهة الاتصال",
+    address: "العنوان",
+    website: "الموقع الإلكتروني"
+  },
+  zh: {
+    searchPlaceholder: "搜索服务...",
+    searchBtn: "搜索",
+    noResults: "未找到结果。",
+    contact: "联系方式",
+    address: "地址",
+    website: "网站"
+  }
+};
+
+/* Services */
+const services = [
+  {
+    name: {
+      en: "Housing Assistance - CRIS",
+      es: "Asistencia de Vivienda - CRIS",
+      fr: "Aide au logement - CRIS",
+      ar: "مساعدة السكن - CRIS",
+      zh: "住房援助 - CRIS"
+    },
+    description: {
+      en: "Provides temporary housing and rent support.",
+      es: "Proporciona vivienda temporal y ayuda con el alquiler.",
+      fr: "Fournit un logement temporaire et une aide au loyer.",
+      ar: "يوفر سكنًا مؤقتًا ودعمًا للإيجار.",
+      zh: "提供临时住房和租金支持。"
+    },
+    category: "housing",
+    contact: "216-555-1234"
+  },
+  {
+    name: {
+      en: "Cuyahoga Metropolitan Housing Authority (CMHA)",
+      es: "Autoridad Metropolitana de Vivienda de Cuyahoga",
+      fr: "Autorité du logement métropolitain de Cuyahoga",
+      ar: "هيئة إسكان كاياهوغا الحضرية",
+      zh: "库雅荷加大都会住房管理局"
+    },
+    description: {
+      en: "Public housing, vouchers, and rental assistance programs.",
+      es: "Vivienda pública y asistencia de alquiler.",
+      fr: "Logements publics et aide au logement.",
+      ar: "برامج الإسكان العام والمساعدة في الإيجار.",
+      zh: "公共住房和租房补助项目。"
+    },
+    category: "housing",
+    contact: "(216) 431-1471",
+    address: "8120 Kinsman Rd, Cleveland, OH 44104",
+    website: "https://www.cmha.net/"
+  },
+  {
+    name: {
+      en: "Fair Housing Center for Rights & Research",
+      es: "Centro de Vivienda Justa",
+      fr: "Centre pour le logement équitable",
+      ar: "مركز الإسكان العادل",
+      zh: "公平住房中心"
+    },
+    description: {
+      en: "Helps with housing discrimination and tenant rights.",
+      es: "Ayuda con discriminación de vivienda.",
+      fr: "Aide contre la discrimination.",
+      ar: "يساعد في قضايا التمييز السكني.",
+      zh: "帮助解决住房歧视问题。"
+    },
+    category: "housing",
+    contact: "(216) 361-9240",
+    address: "2728 Euclid Ave Suite 200, Cleveland, OH",
+    website: "https://thehousingcenter.org/"
+  },
+  {
+    name: {
+      en: "Cleveland Tenant Organization (CTO)",
+      es: "Organización de Inquilinos de Cleveland",
+      fr: "Organisation des locataires",
+      ar: "منظمة المستأجرين",
+      zh: "克利夫兰租户组织"
+    },
+    description: {
+      en: "Tenant advocacy and support services.",
+      es: "Defensa de inquilinos.",
+      fr: "Défense des locataires.",
+      ar: "دعم المستأجرين.",
+      zh: "租户支持服务。"
+    },
+    category: "housing",
+    contact: "(216) 432-0617",
+    address: "3631 Perkins Ave, Cleveland, OH"
+  },
+   {
+    name: {
+      en: "Cleveland Department of Community Development",
+      es: "Departamento de Desarrollo Comunitario",
+      fr: "Développement communautaire",
+      ar: "التنمية المجتمعية",
+      zh: "社区发展部"
+    },
+    description: {
+      en: "City housing programs and neighborhood support.",
+      es: "Programas de vivienda de la ciudad.",
+      fr: "Programmes de logement.",
+      ar: "برامج الإسكان.",
+      zh: "住房项目支持。"
+    },
+    category: "housing",
+    contact: "(216) 664-2869",
+    address: "601 Lakeside Ave, Cleveland, OH",
+    website: "https://www.clevelandohio.gov/city-hall/departments/community-development"
+  },
+  {
+    name: {
+      en: "Cleveland Housing Investment Fund (CHIF)",
+      es: "Fondo de Vivienda de Cleveland",
+      fr: "Fonds de logement",
+      ar: "صندوق الإسكان",
+      zh: "住房投资基金"
+    },
+    description: {
+      en: "Supports development of affordable housing.",
+      es: "Apoya viviendas asequibles.",
+      fr: "Soutient le logement abordable.",
+      ar: "يدعم الإسكان الميسر.",
+      zh: "支持经济适用房。"
+    },
+    category: "housing",
+    contact: "N/A",
+    address: "Partner-based organization",
+    website: "https://www.liscfundmanagement.org/cleveland-housing-investment-fund"
+  },
+  {
+    name: {
+      en: "Free Legal Aid",
+      es: "Asistencia Legal Gratuita",
+      fr: "Aide juridique gratuite",
+      ar: "مساعدة قانونية مجانية",
+      zh: "免费法律援助"
+    },
+    description: {
+      en: "Helps with immigration and legal services.",
+      es: "Ayuda con servicios legales e inmigración.",
+      fr: "Aide pour l'immigration et les services juridiques.",
+      ar: "يساعد في خدمات الهجرة والقانون.",
+      zh: "移民和法律服务帮助。"
+    },
+    category: "legal",
+    contact: "216-555-5678"
+  },
+  {
+  name: {
+    en: "Legal Aid Society of Cleveland (Primary Legal Aid Provider)",
+    es: "Sociedad de Asistencia Legal de Cleveland",
+    fr: "Société d’aide juridique de Cleveland",
+    ar: "جمعية المساعدة القانونية في كليفلاند",
+    zh: "克利夫兰法律援助协会"
+  },
+  description: {
+    en: "Main nonprofit legal aid organization in Northeast Ohio providing free civil legal help for housing, family law, consumer issues, public benefits, employment, and immigration.",
+    es: "Principal organización de asistencia legal sin fines de lucro en el noreste de Ohio.",
+    fr: "Principale organisation d’aide juridique à but non lucratif dans le nord-est de l’Ohio.",
+    ar: "المنظمة الرئيسية للمساعدة القانونية المجانية في شمال شرق أوهايو.",
+    zh: "俄亥俄东北部主要非营利法律援助机构。"
+  },
+  category: "legal",
+  contact: "888-817-3777 / 216-586-3190",
+  address: "1223 West 6th Street, Cleveland, OH 44113",
+  website: "https://lasclev.org/"
+},
+{
+  name: {
+    en: "Right to Counsel Cleveland (Eviction Defense Program)",
+    es: "Derecho a Asesoría Legal de Cleveland",
+    fr: "Droit à un avocat Cleveland",
+    ar: "الحق في المحامي في كليفلاند",
+    zh: "克利夫兰律师权计划"
+  },
+  description: {
+    en: "Free legal representation for eligible tenants facing eviction in Cleveland Housing Court, especially low-income families with children.",
+    es: "Representación legal gratuita para inquilinos en riesgo de desalojo.",
+    fr: "Représentation juridique gratuite pour les locataires menacés d’expulsion.",
+    ar: "تمثيل قانوني مجاني للمستأجرين المهددين بالإخلاء.",
+    zh: "为面临驱逐的租户提供免费法律代表服务。"
+  },
+  category: "legal",
+  contact: "216-861-5835 / 888-817-3777",
+  address: "1223 West 6th Street, Cleveland, OH 44113",
+  website: "https://freeevictionhelp.org/"
+},
+{
+  name: {
+    en: "Ohio Legal Help (Self-Help Legal Resource)",
+    es: "Ayuda Legal de Ohio",
+    fr: "Aide juridique de l’Ohio",
+    ar: "المساعدة القانونية في أوهايو",
+    zh: "俄亥俄法律帮助"
+  },
+  description: {
+    en: "Free statewide legal information, forms, and guides. Does not provide legal representation or legal advice.",
+    es: "Información y formularios legales gratuitos a nivel estatal.",
+    fr: "Informations juridiques gratuites à l’échelle de l’État.",
+    ar: "معلومات ونماذج قانونية مجانية على مستوى الولاية.",
+    zh: "全州免费法律信息与表格资源。"
+  },
+  category: "legal",
+  contact: "614-285-6710",
+  address: "88 E. Broad St., Suite 720, Columbus, OH 43215",
+  website: "https://www.ohiolegalhelp.org/"
+
+},
+{
+  name: {
+    en: "Northeast Ohio Legal Aid (Referral & Information)",
+    es: "Asistencia Legal del Noreste de Ohio",
+    fr: "Aide juridique du nord-est de l’Ohio",
+    ar: "المساعدة القانونية في شمال شرق أوهايو",
+    zh: "俄亥俄东北法律援助转介中心"
+  },
+  description: {
+    en: "Provides referrals and information to connect people with appropriate legal aid services in Northeast Ohio.",
+    es: "Ofrece referencias a servicios de asistencia legal.",
+    fr: "Fournit des références vers des services juridiques.",
+    ar: "يوفر إحالات إلى خدمات المساعدة القانونية.",
+    zh: "提供法律援助服务转介与信息。"
+  },
+  category: "legal",
+  contact: "216-343-1410",
+  address: "323 W. Lakeside Ave., Suite 330, Cleveland, OH 44113",
+  website: "https://www.neolegalaid.org/"
+},
+{
+  name: {
+    en: "Community Health Clinic",
+    es: "Clínica de Salud Comunitaria",
+    fr: "Clinique de santé communautaire",
+    ar: "عيادة الصحة المجتمعية",
+    zh: "社区健康诊所"
+  },
+  description: {
+    en: "Offers low-cost medical services.",
+    es: "Ofrece servicios médicos de bajo costo.",
+    fr: "Offre des services médicaux à faible coût.",
+    ar: "تقدم خدمات طبية منخفضة التكلفة.",
+    zh: "低成本医疗服务。"
+  },
+  category: "health",
+  contact: "216-555-9999"
+},
+{
+  name: {
+    en: "Cleveland Clinic (Main Campus)",
+    es: "Cleveland Clinic (Campus Principal)",
+    fr: "Cleveland Clinic (Campus principal)",
+    ar: "عيادة كليفلاند (المقر الرئيسي)",
+    zh: "克利夫兰诊所（主院区）"
+  },
+  description: {
+    en: "Leading academic medical center offering world-class specialty care, research, and teaching hospital services.",
+    es: "Centro médico académico de primer nivel con atención especializada y servicios de investigación.",
+    fr: "Centre médical universitaire offrant des soins spécialisés et de la recherche.",
+    ar: "مركز طبي أكاديمي يقدم رعاية متخصصة عالمية المستوى.",
+    zh: "顶级学术医疗中心，提供专科医疗与研究服务。"
+  },
+  category: "health",
+  contact: "(216) 444-2200",
+  address: "9500 Euclid Ave, Cleveland, OH 44195",
+  website: "https://my.clevelandclinic.org"
+},
+{
+  name: {
+    en: "University Hospitals (UH Cleveland Medical Center)",
+    es: "Hospitales Universitarios de Cleveland",
+    fr: "Hôpitaux universitaires de Cleveland",
+    ar: "مستشفيات جامعة كليفلاند",
+    zh: "克利夫兰大学医院"
+  },
+  description: {
+    en: "Academic health system providing advanced inpatient, outpatient, and specialty care including pediatric and cancer services.",
+    es: "Sistema de salud académico con atención especializada y pediátrica.",
+    fr: "Système de santé universitaire avec soins spécialisés.",
+    ar: "نظام صحي أكاديمي يقدم رعاية متقدمة ومتخصصة.",
+    zh: "学术医疗系统，提供高级专科与住院服务。"
+  },
+  category: "health",
+  contact: "(216) 844-1000",
+  address: "11100 Euclid Ave, Cleveland, OH 44106",
+  website: "https://www.uhhospitals.org"
+},
+{
+  name: {
+    en: "MetroHealth System (Main Campus)",
+    es: "Sistema MetroHealth",
+    fr: "Système MetroHealth",
+    ar: "نظام مترو هيلث",
+    zh: "MetroHealth医疗系统"
+  },
+  description: {
+    en: "Public academic health system specializing in trauma care, emergency services, and community health programs.",
+    es: "Sistema de salud público con servicios de trauma y emergencias.",
+    fr: "Système de santé public spécialisé en traumatologie.",
+    ar: "نظام صحي عام متخصص في الطوارئ والرعاية المجتمعية.",
+    zh: "公共医疗系统，专注创伤与急救服务。"
+  },
+  category: "health",
+  contact: "(216) 778-7800",
+  address: "2500 MetroHealth Dr, Cleveland, OH 44109",
+  website: "https://www.metrohealth.org"
+},
+{
+  name: {
+    en: "Cleveland Clinic Children’s Hospital for Rehabilitation",
+    es: "Hospital de Rehabilitación Infantil Cleveland Clinic",
+    fr: "Hôpital de réadaptation pédiatrique Cleveland Clinic",
+    ar: "مستشفى كليفلاند كلينك لإعادة تأهيل الأطفال",
+    zh: "克利夫兰诊所儿童康复医院"
+  },
+  description: {
+    en: "Pediatric rehabilitation hospital specializing in therapy and recovery for children with neurological and physical conditions.",
+    es: "Hospital de rehabilitación pediátrica especializado en terapia infantil.",
+    fr: "Hôpital de réadaptation pour enfants.",
+    ar: "مستشفى متخصص في تأهيل الأطفال.",
+    zh: "儿童康复专科医院。"
+  },
+  category: "health",
+  contact: "(216) 721-7500",
+  address: "2801 Martin Luther King Jr Dr, Cleveland, OH 44104",
+  website: "https://my.clevelandclinic.org/departments/rehabilitation"
+},
+{
+  name: {
+    en: "Fairview Hospital (Cleveland Clinic)",
+    es: "Hospital Fairview",
+    fr: "Hôpital Fairview",
+    ar: "مستشفى فيرفيو",
+    zh: "费尔维尤医院"
+  },
+  description: {
+    en: "Community hospital offering emergency care, surgery, maternity services, and general medical treatment.",
+    es: "Hospital comunitario con servicios de emergencia y maternidad.",
+    fr: "Hôpital communautaire avec services d'urgence.",
+    ar: "مستشفى مجتمعي يقدم خدمات الطوارئ والولادة.",
+    zh: "社区医院，提供急诊与产科服务。"
+  },
+  category: "health",
+  contact: "(216) 476-7000",
+  address: "18101 Lorain Ave, Cleveland, OH 44111",
+  website: "https://my.clevelandclinic.org/locations/fairview-hospital"
+},
+{
+  name: {
+    en: "Urgent Care Centers (Walk-in Clinics)",
+    es: "Centros de Atención Urgente",
+    fr: "Cliniques de soins urgents",
+    ar: "مراكز الرعاية العاجلة",
+    zh: "急诊诊所"
+  },
+  description: {
+    en: "Walk-in clinics for non-emergency medical issues such as minor injuries, infections, and flu symptoms.",
+    es: "Clínicas sin cita previa para problemas médicos no urgentes.",
+    fr: "Cliniques sans rendez-vous pour soins non urgents.",
+    ar: "عيادات بدون موعد للحالات غير الطارئة.",
+    zh: "无需预约的轻症医疗诊所。"
+  },
+  category: "health",
+  contact: "Varies by location",
+  address: "Multiple locations across Cleveland",
+  website: "https://my.clevelandclinic.org OR https://www.uhhospitals.org OR https://www.metrohealth.org"
+}
+];
+
+/* Helper: get text in current language with fallback to English */
+function getText(obj) {
+  return obj[language] || obj["en"];
+}
+
+/* Language switch */
+function changeLanguage(lang) {
+  language = lang;
+
+  // Update UI text
+  document.getElementById("searchInput").placeholder =
+    translations[language].searchPlaceholder;
+
+  document.getElementById("searchBtn").innerText =
+    translations[language].searchBtn;
+
+  // Set text direction: Arabic uses RTL, otherwise LTR
+  document.body.dir = (language === "ar") ? "rtl" : "ltr";
+
+ // Refresh results in new language
+  search();
+}
+
+//search func filters services based on user input and displays results as cards
+function search() {
+  const input = document.getElementById("searchInput").value.toLowerCase();
+  const resultsDiv = document.getElementById("results");
+ 
+
+  resultsDiv.innerHTML = "";
+
+
+const filtered = input === "" ? services : services.filter(service =>
+    service.category.includes(input)
+  );
+
+ //no results found
+  if (filtered.length === 0) {
+    resultsDiv.innerHTML = `<p>${translations[language].noResults}</p>`;
+    return;
+  }
+
+ /* CREATE RESULT CARDS  */
+  filtered.forEach(service => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const name = getText(service.name);
+  card.innerHTML = `<h3>${name}</h3>`;
+    card.onclick = () => showDetails(service, card);
+
+    resultsDiv.appendChild(card);
+  });
+}
+
+/* Details */
+function showDetails(service, cardElement) {
+  // Remove any existing detail panels
+  document.querySelectorAll(".detail-panel").forEach(el => el.remove());
+
+  const panel = document.createElement("div");
+  panel.className = "detail-panel";
+
+  const name = getText(service.name);
+  const description = getText(service.description);
+
+  panel.innerHTML = `
+    <h3>${name}</h3>
+    <p>${description}</p>
+    <p><strong>${translations[language].contact}:</strong> ${service.contact}</p>
+    ${service.address ? `<p><strong>${translations[language].address}:</strong> ${service.address}</p>` : ""}
+    ${service.website ? `<p><strong>${translations[language].website}:</strong> <a href="${service.website}" target="_blank">${service.website}</a></p>` : ""}
+  `;
+
+  // Insert panel right after the clicked card
+  cardElement.insertAdjacentElement("afterend", panel);
+
+  }
+
+</script>
+
+</body>
+</html>
